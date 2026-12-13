@@ -1,4 +1,4 @@
-﻿const securitySchemes = {
+const securitySchemes = {
   bearerAuth: {
     type: "http",
     scheme: "bearer",
@@ -50,7 +50,7 @@ const authSpec = {
   info: {
     title: "SOA Authentication API",
     version: "1.0.0",
-    description: "ÄÄƒng nháº­p báº±ng Supabase Auth vÃ  kiá»ƒm tra access token."
+    description: "Đăng nhập bằng Supabase Auth và kiểm tra access token."
   },
   servers: [{ url: "http://localhost:3000" }],
   components: {
@@ -61,7 +61,7 @@ const authSpec = {
         properties: {
           token: {
             type: "string",
-            description: "Supabase JWT access token; cáº¥u trÃºc JWT gá»“m header.payload.signature."
+            description: "Supabase JWT access token; cấu trúc JWT gồm header.payload.signature."
           },
           tokenType: { type: "string", example: "bearer" },
           expiresIn: { type: "integer", example: 3600 }
@@ -74,7 +74,7 @@ const authSpec = {
   paths: {
     "/login": {
       post: {
-        summary: "ÄÄƒng nháº­p vÃ  nháº­n JWT access token",
+        summary: "Đăng nhập và nhận JWT access token",
         security: [],
         requestBody: {
           required: true,
@@ -104,20 +104,20 @@ const authSpec = {
     },
     "/auth": {
       get: {
-        summary: "Kiá»ƒm tra access token",
+        summary: "Kiểm tra access token",
         security: [{ bearerAuth: [] }],
         responses: {
-          200: { description: "Token há»£p lá»‡" },
+          200: { description: "Token hợp lệ" },
           401: errorResponse
         }
       }
     },
     "/hello": {
       get: {
-        summary: "Route cáº§n xÃ¡c thá»±c máº«u",
+        summary: "Route cần xác thực mẫu",
         security: [{ bearerAuth: [] }],
         responses: {
-          200: { description: "Token há»£p lá»‡" },
+          200: { description: "Token hợp lệ" },
           401: errorResponse
         }
       }
@@ -130,7 +130,7 @@ const productsSpec = {
   info: {
     title: "SOA Product Management API",
     version: "1.0.0",
-    description: "CRUD sáº£n pháº©m. CÃ¡c thao tÃ¡c cáº§n Supabase JWT access token."
+    description: "CRUD sản phẩm. Các thao tác cần Supabase JWT access token."
   },
   servers: [{ url: "http://localhost:3001" }],
   components: {
@@ -145,10 +145,10 @@ const productsSpec = {
   paths: {
     "/products": {
       get: {
-        summary: "Láº¥y danh sÃ¡ch sáº£n pháº©m",
+        summary: "Lấy danh sách sản phẩm",
         responses: {
           200: {
-            description: "Danh sÃ¡ch sáº£n pháº©m",
+            description: "Danh sách sản phẩm",
             content: {
               "application/json": {
                 schema: { type: "array", items: { $ref: "#/components/schemas/Product" } }
@@ -159,7 +159,7 @@ const productsSpec = {
         }
       },
       post: {
-        summary: "Táº¡o sáº£n pháº©m",
+        summary: "Tạo sản phẩm",
         requestBody: {
           required: true,
           content: {
@@ -170,7 +170,7 @@ const productsSpec = {
         },
         responses: {
           201: {
-            description: "Sáº£n pháº©m Ä‘Ã£ táº¡o",
+            description: "Sản phẩm đã tạo",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Product" } } }
           },
           400: errorResponse,
@@ -186,10 +186,10 @@ const productsSpec = {
         schema: { type: "integer", minimum: 1 }
       }],
       get: {
-        summary: "Láº¥y chi tiáº¿t sáº£n pháº©m",
+        summary: "Lấy chi tiết sản phẩm",
         responses: {
           200: {
-            description: "Sáº£n pháº©m",
+            description: "Sản phẩm",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Product" } } }
           },
           400: errorResponse,
@@ -198,7 +198,7 @@ const productsSpec = {
         }
       },
       put: {
-        summary: "Cáº­p nháº­t toÃ n bá»™ sáº£n pháº©m",
+        summary: "Cập nhật toàn bộ sản phẩm",
         requestBody: {
           required: true,
           content: {
@@ -209,7 +209,7 @@ const productsSpec = {
         },
         responses: {
           200: {
-            description: "Sáº£n pháº©m Ä‘Ã£ cáº­p nháº­t",
+            description: "Sản phẩm đã cập nhật",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Product" } } }
           },
           400: errorResponse,
@@ -218,9 +218,9 @@ const productsSpec = {
         }
       },
       delete: {
-        summary: "XÃ³a sáº£n pháº©m",
+        summary: "Xóa sản phẩm",
         responses: {
-          204: { description: "Sáº£n pháº©m Ä‘Ã£ xÃ³a" },
+          204: { description: "Sản phẩm đã xóa" },
           400: errorResponse,
           401: errorResponse,
           404: errorResponse
@@ -275,7 +275,7 @@ const ordersSpec = {
   info: {
     title: "SOA Order Management API",
     version: "1.0.0",
-    description: "Quáº£n lÃ½ Ä‘Æ¡n hÃ ng vÃ  chi tiáº¿t Ä‘Æ¡n hÃ ng, kiá»ƒm tra tá»“n kho qua Product Management service vÃ  xÃ¡c thá»±c báº±ng Supabase JWT."
+    description: "Quản lý đơn hàng và chi tiết đơn hàng, kiểm tra tồn kho qua Product Management service và xác thực bằng Supabase JWT."
   },
   servers: [{ url: "http://localhost:3002" }],
   components: {
@@ -337,10 +337,10 @@ const ordersSpec = {
   paths: {
     "/orders": {
       get: {
-        summary: "Láº¥y danh sÃ¡ch táº¥t cáº£ cÃ¡c Ä‘Æ¡n hÃ ng",
+        summary: "Lấy danh sách tất cả các đơn hàng",
         responses: {
           200: {
-            description: "Danh sÃ¡ch Ä‘Æ¡n hÃ ng",
+            description: "Danh sách đơn hàng",
             content: {
               "application/json": {
                 schema: { type: "array", items: { $ref: "#/components/schemas/Order" } }
@@ -351,7 +351,7 @@ const ordersSpec = {
         }
       },
       post: {
-        summary: "Táº¡o Ä‘Æ¡n hÃ ng má»›i (kiá»ƒm tra tá»“n kho tá»« Product service)",
+        summary: "Tạo đơn hàng mới (kiểm tra tồn kho từ Product service)",
         requestBody: {
           required: true,
           content: {
@@ -362,7 +362,7 @@ const ordersSpec = {
         },
         responses: {
           201: {
-            description: "ÄÆ¡n hÃ ng Ä‘Ã£ táº¡o",
+            description: "Đơn hàng đã tạo",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderWithItems" } } }
           },
           400: errorResponse,
@@ -381,10 +381,10 @@ const ordersSpec = {
         schema: { type: "integer", minimum: 1 }
       }],
       get: {
-        summary: "Láº¥y thÃ´ng tin chi tiáº¿t má»™t Ä‘Æ¡n hÃ ng",
+        summary: "Lấy thông tin chi tiết một đơn hàng",
         responses: {
           200: {
-            description: "Chi tiáº¿t Ä‘Æ¡n hÃ ng kÃ¨m danh sÃ¡ch máº·t hÃ ng",
+            description: "Chi tiết đơn hàng kèm danh sách mặt hàng",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderWithItems" } } }
           },
           400: errorResponse,
@@ -393,7 +393,7 @@ const ordersSpec = {
         }
       },
       put: {
-        summary: "Cáº­p nháº­t tráº¡ng thÃ¡i Ä‘Æ¡n hÃ ng",
+        summary: "Cập nhật trạng thái đơn hàng",
         requestBody: {
           required: true,
           content: {
@@ -404,7 +404,7 @@ const ordersSpec = {
         },
         responses: {
           200: {
-            description: "ÄÆ¡n hÃ ng Ä‘Ã£ cáº­p nháº­t",
+            description: "Đơn hàng đã cập nhật",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Order" } } }
           },
           400: errorResponse,
@@ -413,9 +413,9 @@ const ordersSpec = {
         }
       },
       delete: {
-        summary: "XÃ³a má»™t Ä‘Æ¡n hÃ ng",
+        summary: "Xóa một đơn hàng",
         responses: {
-          204: { description: "ÄÆ¡n hÃ ng Ä‘Ã£ xÃ³a" },
+          204: { description: "Đơn hàng đã xóa" },
           400: errorResponse,
           401: errorResponse,
           404: errorResponse
@@ -424,17 +424,17 @@ const ordersSpec = {
     },
     "/order_items": {
       get: {
-        summary: "Láº¥y danh sÃ¡ch táº¥t cáº£ máº·t hÃ ng trong Ä‘Æ¡n hÃ ng",
+        summary: "Lấy danh sách tất cả mặt hàng trong đơn hàng",
         parameters: [{
           name: "order_id",
           in: "query",
           required: false,
           schema: { type: "integer", minimum: 1 },
-          description: "Lá»c cÃ¡c máº·t hÃ ng theo ID Ä‘Æ¡n hÃ ng"
+          description: "Lọc các mặt hàng theo ID đơn hàng"
         }],
         responses: {
           200: {
-            description: "Danh sÃ¡ch máº·t hÃ ng",
+            description: "Danh sách mặt hàng",
             content: {
               "application/json": {
                 schema: { type: "array", items: { $ref: "#/components/schemas/OrderItem" } }
@@ -446,7 +446,7 @@ const ordersSpec = {
         }
       },
       post: {
-        summary: "Táº¡o máº·t hÃ ng má»›i trong Ä‘Æ¡n hÃ ng",
+        summary: "Tạo mặt hàng mới trong đơn hàng",
         requestBody: {
           required: true,
           content: {
@@ -457,7 +457,7 @@ const ordersSpec = {
         },
         responses: {
           201: {
-            description: "Máº·t hÃ ng Ä‘Ã£ táº¡o",
+            description: "Mặt hàng đã tạo",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderItem" } } }
           },
           400: errorResponse,
@@ -476,10 +476,10 @@ const ordersSpec = {
         schema: { type: "integer", minimum: 1 }
       }],
       get: {
-        summary: "Láº¥y thÃ´ng tin chi tiáº¿t má»™t máº·t hÃ ng",
+        summary: "Lấy thông tin chi tiết một mặt hàng",
         responses: {
           200: {
-            description: "Chi tiáº¿t máº·t hÃ ng",
+            description: "Chi tiết mặt hàng",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderItem" } } }
           },
           400: errorResponse,
@@ -488,7 +488,7 @@ const ordersSpec = {
         }
       },
       put: {
-        summary: "Cáº­p nháº­t máº·t hÃ ng trong Ä‘Æ¡n hÃ ng",
+        summary: "Cập nhật mặt hàng trong đơn hàng",
         requestBody: {
           required: true,
           content: {
@@ -499,7 +499,7 @@ const ordersSpec = {
         },
         responses: {
           200: {
-            description: "Máº·t hÃ ng Ä‘Ã£ cáº­p nháº­t",
+            description: "Mặt hàng đã cập nhật",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderItem" } } }
           },
           400: errorResponse,
@@ -510,9 +510,9 @@ const ordersSpec = {
         }
       },
       delete: {
-        summary: "XÃ³a má»™t máº·t hÃ ng trong Ä‘Æ¡n hÃ ng",
+        summary: "Xóa một mặt hàng trong đơn hàng",
         responses: {
-          204: { description: "Máº·t hÃ ng Ä‘Ã£ xÃ³a" },
+          204: { description: "Mặt hàng đã xóa" },
           400: errorResponse,
           401: errorResponse,
           404: errorResponse
@@ -555,7 +555,7 @@ const reportsSpec = {
   info: {
     title: "SOA Reporting API",
     version: "1.0.0",
-    description: "Dá»‹ch vá»¥ bÃ¡o cÃ¡o thá»‘ng kÃª hÃ ng tá»“n, sá»‘ lÆ°á»£ng bÃ¡n, doanh thu, chi phÃ­ vÃ  lá»£i nhuáº­n theo sáº£n pháº©m vÃ  Ä‘Æ¡n hÃ ng."
+    description: "Dịch vụ báo cáo thống kê hàng tồn, số lượng bán, doanh thu, chi phí và lợi nhuận theo sản phẩm và đơn hàng."
   },
   servers: [{ url: "http://localhost:3003" }],
   components: {
@@ -581,12 +581,12 @@ const reportsSpec = {
         type: "object",
         properties: {
           order_id: { type: "integer", minimum: 1, example: 1 },
-          total_cost: { type: "number", minimum: 0, description: "TÃ¹y chá»n: tá»•ng chi phÃ­ nháº­p trá»±c tiáº¿p" },
-          cost_ratio: { type: "number", minimum: 0, maximum: 1, default: 0.7, description: "Tá»· lá»‡ chi phÃ­/doanh thu máº·c Ä‘á»‹nh náº¿u khÃ´ng truyá»n total_cost" },
+          total_cost: { type: "number", minimum: 0, description: "Tùy chọn: tổng chi phí nhập trực tiếp" },
+          cost_ratio: { type: "number", minimum: 0, maximum: 1, default: 0.7, description: "Tỷ lệ chi phí/doanh thu mặc định nếu không truyền total_cost" },
           unit_costs: {
             type: "object",
             additionalProperties: { type: "number", minimum: 0 },
-            description: "TÃ¹y chá»n: báº£ng giÃ¡ vá»‘n Ä‘Æ¡n vá»‹ theo product_id"
+            description: "Tùy chọn: bảng giá vốn đơn vị theo product_id"
           }
         },
         required: ["order_id"]
@@ -596,8 +596,8 @@ const reportsSpec = {
         properties: {
           product_id: { type: "integer", minimum: 1, example: 1 },
           order_report_id: { type: "integer", minimum: 1, nullable: true, example: 1 },
-          unit_cost: { type: "number", minimum: 0, description: "TÃ¹y chá»n: giÃ¡ vá»‘n Ä‘Æ¡n vá»‹ cá»§a sáº£n pháº©m" },
-          cost: { type: "number", minimum: 0, description: "TÃ¹y chá»n: tá»•ng chi phÃ­ nháº­p trá»±c tiáº¿p" },
+          unit_cost: { type: "number", minimum: 0, description: "Tùy chọn: giá vốn đơn vị của sản phẩm" },
+          cost: { type: "number", minimum: 0, description: "Tùy chọn: tổng chi phí nhập trực tiếp" },
           cost_ratio: { type: "number", minimum: 0, maximum: 1, default: 0.7 }
         },
         required: ["product_id"]
@@ -609,14 +609,14 @@ const reportsSpec = {
   paths: {
     "/reports/products": {
       get: {
-        summary: "Láº¥y danh sÃ¡ch táº¥t cáº£ cÃ¡c bÃ¡o cÃ¡o theo sáº£n pháº©m",
+        summary: "Lấy danh sách tất cả các báo cáo theo sản phẩm",
         parameters: [
           { name: "product_id", in: "query", required: false, schema: { type: "integer", minimum: 1 } },
           { name: "order_report_id", in: "query", required: false, schema: { type: "integer", minimum: 1 } }
         ],
         responses: {
           200: {
-            description: "Danh sÃ¡ch bÃ¡o cÃ¡o sáº£n pháº©m",
+            description: "Danh sách báo cáo sản phẩm",
             content: {
               "application/json": {
                 schema: { type: "array", items: { $ref: "#/components/schemas/ProductReport" } }
@@ -628,7 +628,7 @@ const reportsSpec = {
         }
       },
       post: {
-        summary: "Táº¡o bÃ¡o cÃ¡o sáº£n pháº©m má»›i tá»« Product service vÃ  Order service",
+        summary: "Tạo báo cáo sản phẩm mới từ Product service và Order service",
         requestBody: {
           required: true,
           content: {
@@ -639,7 +639,7 @@ const reportsSpec = {
         },
         responses: {
           201: {
-            description: "BÃ¡o cÃ¡o sáº£n pháº©m Ä‘Ã£ táº¡o",
+            description: "Báo cáo sản phẩm đã tạo",
             content: { "application/json": { schema: { $ref: "#/components/schemas/ProductReport" } } }
           },
           400: errorResponse,
@@ -657,10 +657,10 @@ const reportsSpec = {
         schema: { type: "integer", minimum: 1 }
       }],
       get: {
-        summary: "Láº¥y chi tiáº¿t bÃ¡o cÃ¡o cho má»™t sáº£n pháº©m",
+        summary: "Lấy chi tiết báo cáo cho một sản phẩm",
         responses: {
           200: {
-            description: "Chi tiáº¿t bÃ¡o cÃ¡o sáº£n pháº©m",
+            description: "Chi tiết báo cáo sản phẩm",
             content: { "application/json": { schema: { $ref: "#/components/schemas/ProductReport" } } }
           },
           400: errorResponse,
@@ -669,9 +669,9 @@ const reportsSpec = {
         }
       },
       delete: {
-        summary: "XÃ³a bÃ¡o cÃ¡o sáº£n pháº©m",
+        summary: "Xóa báo cáo sản phẩm",
         responses: {
-          204: { description: "BÃ¡o cÃ¡o sáº£n pháº©m Ä‘Ã£ xÃ³a" },
+          204: { description: "Báo cáo sản phẩm đã xóa" },
           400: errorResponse,
           401: errorResponse,
           404: errorResponse
@@ -680,13 +680,13 @@ const reportsSpec = {
     },
     "/reports/orders": {
       get: {
-        summary: "Láº¥y danh sÃ¡ch táº¥t cáº£ cÃ¡c bÃ¡o cÃ¡o theo Ä‘Æ¡n hÃ ng",
+        summary: "Lấy danh sách tất cả các báo cáo theo đơn hàng",
         parameters: [
           { name: "order_id", in: "query", required: false, schema: { type: "integer", minimum: 1 } }
         ],
         responses: {
           200: {
-            description: "Danh sÃ¡ch bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng",
+            description: "Danh sách báo cáo đơn hàng",
             content: {
               "application/json": {
                 schema: { type: "array", items: { $ref: "#/components/schemas/OrderReport" } }
@@ -698,7 +698,7 @@ const reportsSpec = {
         }
       },
       post: {
-        summary: "Táº¡o bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng má»›i tá»« Order service",
+        summary: "Tạo báo cáo đơn hàng mới từ Order service",
         requestBody: {
           required: true,
           content: {
@@ -709,7 +709,7 @@ const reportsSpec = {
         },
         responses: {
           201: {
-            description: "BÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng Ä‘Ã£ táº¡o",
+            description: "Báo cáo đơn hàng đã tạo",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderReport" } } }
           },
           400: errorResponse,
@@ -727,10 +727,10 @@ const reportsSpec = {
         schema: { type: "integer", minimum: 1 }
       }],
       get: {
-        summary: "Láº¥y chi tiáº¿t bÃ¡o cÃ¡o cho má»™t Ä‘Æ¡n hÃ ng",
+        summary: "Lấy chi tiết báo cáo cho một đơn hàng",
         responses: {
           200: {
-            description: "Chi tiáº¿t bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng kÃ¨m cÃ¡c bÃ¡o cÃ¡o sáº£n pháº©m liÃªn káº¿t",
+            description: "Chi tiết báo cáo đơn hàng kèm các báo cáo sản phẩm liên kết",
             content: { "application/json": { schema: { $ref: "#/components/schemas/OrderReportDetail" } } }
           },
           400: errorResponse,
@@ -739,9 +739,9 @@ const reportsSpec = {
         }
       },
       delete: {
-        summary: "XÃ³a bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng",
+        summary: "Xóa báo cáo đơn hàng",
         responses: {
-          204: { description: "BÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng Ä‘Ã£ xÃ³a" },
+          204: { description: "Báo cáo đơn hàng đã xóa" },
           400: errorResponse,
           401: errorResponse,
           404: errorResponse
@@ -751,5 +751,80 @@ const reportsSpec = {
   }
 };
 
+const workflowSpec = {
+  openapi: "3.0.3",
+  info: {
+    title: "SOA Sales Workflow & Client API",
+    version: "1.0.0",
+    description: "Kết nối quy trình mua hàng end-to-end qua Auth (:3000), Product (:3001), Order (:3002) và Reporting (:3003)."
+  },
+  servers: [{ url: "http://localhost:3004" }],
+  components: {
+    securitySchemes,
+    schemas: {
+      CheckoutInput: {
+        type: "object",
+        properties: {
+          customer_name: { type: "string", example: "Nguyen Van A" },
+          customer_email: { type: "string", format: "email", example: "a@example.com" },
+          status: { type: "string", enum: ["pending", "completed", "cancelled"], default: "completed" },
+          cost_ratio: { type: "number", minimum: 0, maximum: 1, default: 0.7 },
+          unit_costs: {
+            type: "object",
+            additionalProperties: { type: "number", minimum: 0 }
+          },
+          items: {
+            type: "array",
+            minItems: 1,
+            items: {
+              type: "object",
+              properties: {
+                product_id: { type: "integer", minimum: 1, example: 1 },
+                quantity: { type: "integer", minimum: 1, example: 2 }
+              },
+              required: ["product_id", "quantity"]
+            }
+          }
+        },
+        required: ["customer_name", "customer_email", "items"]
+      },
+      Error: errorResponse.content["application/json"].schema
+    }
+  },
+  security: [{ bearerAuth: [] }],
+  paths: {
+    "/workflow/checkout": {
+      post: {
+        summary: "Thực thi toàn bộ quy trình mua hàng (Kiểm tra tồn kho -> Tạo đơn & chi tiết -> Cập nhật tồn kho -> Hoàn tất đơn -> Tạo báo cáo đơn hàng & sản phẩm)",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/CheckoutInput" }
+            }
+          }
+        },
+        responses: {
+          201: { description: "Quy trình hoàn tất, trả về order, order_report, product_reports và steps trace" },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse,
+          409: errorResponse,
+          502: errorResponse
+        }
+      }
+    },
+    "/workflow/dashboard": {
+      get: {
+        summary: "Tổng hợp thống kê bán hàng từ Product, Order và Reporting service",
+        responses: {
+          200: { description: "Dữ liệu tổng hợp (summary, products, orders, order_reports, product_reports)" },
+          401: errorResponse,
+          502: errorResponse
+        }
+      }
+    }
+  }
+};
 
-module.exports = { authSpec, productsSpec, ordersSpec, reportsSpec };
+module.exports = { authSpec, productsSpec, ordersSpec, reportsSpec, workflowSpec };

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOA Sales System — Bài thực hành số 6</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header .sub { font-size: 0.85rem; color: #94a3b8; }
+    .container { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+    .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.25rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); }
+    .kpi .value { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    input, select {
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 0.5rem 0.9rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.completed { background: #dcfce7; color: #166534; }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.cancelled { background: #fee2e2; color: #991b1b; }
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .trace-list { list-style: none; padding: 0; margin: 0.5rem 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; }
+    .trace-list li { padding: 0.35rem 0.5rem; border-left: 3px solid var(--success); background: #f8fafc; margin-bottom: 0.35rem; }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SOA Sales System — Bài thực hành số 6</h1>
+      <div class="sub">Auth (:3000) • Products (:3001) • Orders (:3002) • Reports (:3003) • Workflow (:3004)</div>
+    </div>
+    <div id="userBar" class="row hidden">
+      <span id="userEmail" style="font-size:0.9rem;"></span>
+      <button class="secondary" onclick="refreshAll()">Làm mới</button>
+      <button class="danger" onclick="logout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Login Section -->
+    <div id="loginCard" class="card" style="max-width:440px;margin:2rem auto;">
+      <h2>Đăng nhập (Auth Service — Bài 2)</h2>
+      <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+        Nhập tài khoản Supabase Auth để lấy JWT access token sử dụng cho toàn bộ quy trình SOA.
+      </p>
+      <form id="loginForm" class="row" style="flex-direction:column;align-items:stretch;">
+        <input id="loginEmail" type="email" placeholder="Email (vd: student@example.com)" required />
+        <input id="loginPassword" type="password" placeholder="Mật khẩu" required />
+        <button type="submit">Đăng nhập</button>
+      </form>
+    </div>
+
+    <!-- Main App -->
+    <div id="appSection" class="hidden">
+      <div class="tabs">
+        <button class="tab active" data-tab="shop" onclick="switchTab('shop')">1. Mua hàng &amp; Thanh toán</button>
+        <button class="tab" data-tab="orders" onclick="switchTab('orders')">2. Quản lý đơn hàng</button>
+        <button class="tab" data-tab="reports" onclick="switchTab('reports')">3. Thống kê bán hàng</button>
+        <a href="/api-docs" target="_blank" style="margin-left:auto;align-self:center;font-size:0.88rem;color:var(--primary);">Swagger Workflow API ↗</a>
+      </div>
+
+      <!-- TAB 1: Shop & Checkout Workflow -->
+      <div id="tab-shop">
+        <div class="grid-2">
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-bottom:0.75rem;">
+              <h2 style="margin:0;">Danh sách sản phẩm (GET /products)</h2>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Sản phẩm</th>
+                  <th>Giá</th>
+                  <th>Tồn kho</th>
+                  <th>Chọn mua</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;" />
+            <h2 style="font-size:0.95rem;">Thêm sản phẩm mới (POST /products)</h2>
+            <form id="addProductForm" class="row">
+              <input id="prodName" placeholder="Tên sản phẩm" required style="flex:1;" />
+              <input id="prodPrice" type="number" step="0.01" min="0" placeholder="Giá" required style="width:110px;" />
+              <input id="prodQty" type="number" min="0" placeholder="Số lượng" required style="width:100px;" />
+              <button type="submit" class="secondary">Thêm SP</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Giỏ hàng &amp; Quy trình đặt hàng</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>SL</th>
+                  <th>Thành tiền</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cartTableBody"></tbody>
+            </table>
+            <div style="text-align:right;font-weight:700;margin:0.75rem 0;">
+              Tổng cộng: <span id="cartTotal">0.00</span>
+            </div>
+
+            <form id="checkoutForm" class="row" style="flex-direction:column;align-items:stretch;">
+              <input id="customerName" placeholder="Tên khách hàng" required />
+              <input id="customerEmail" type="email" placeholder="Email khách hàng" required />
+              <label style="font-size:0.82rem;color:var(--muted);">
+                Tỷ lệ giá vốn / doanh thu (cost_ratio, mặc định 0.7):
+                <input id="costRatio" type="number" step="0.05" min="0" max="1" value="0.7" style="width:90px;margin-left:0.5rem;" />
+              </label>
+              <button type="submit" class="success">Đặt hàng, Hoàn tất &amp; Tạo báo cáo</button>
+            </form>
+
+            <div id="traceBox" class="hidden" style="margin-top:1rem;">
+              <strong style="font-size:0.88rem;">Nhật ký thực thi quy trình SOA:</strong>
+              <ul id="traceList" class="trace-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Orders -->
+      <div id="tab-orders" class="hidden">
+        <div class="card">
+          <h2>Danh sách đơn hàng (Order Service — :3002)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Khách hàng</th>
+                <th>Email</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: Reports & Statistics -->
+      <div id="tab-reports" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Tổng doanh thu</div><div id="kpiRevenue" class="value">0</div></div>
+          <div class="kpi"><div class="label">Tổng chi phí</div><div id="kpiCost" class="value">0</div></div>
+          <div class="kpi"><div class="label">Tổng lợi nhuận</div><div id="kpiProfit" class="value" style="color:var(--success);">0</div></div>
+          <div class="kpi"><div class="label">Sản phẩm đã bán</div><div id="kpiSold" class="value">0</div></div>
+          <div class="kpi"><div class="label">Tổng tồn kho</div><div id="kpiStock" class="value">0</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Báo cáo theo đơn hàng (GET /reports/orders)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Order ID</th>
+                  <th>Doanh thu</th>
+                  <th>Chi phí</th>
+                  <th>Lợi nhuận</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="orderReportsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Báo cáo theo sản phẩm (GET /reports/products)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Product ID</th>
+                  <th>Đã bán</th>
+                  <th>Doanh thu</th>
+                  <th>Lợi nhuận</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="productReportsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("soa_token") || "";
+    let currentEmail = localStorage.getItem("soa_email") || "";
+    let productsCache = [];
+    let cart = [];
+
+    function showAlert(message, type = "success") {
+      const box = document.getElementById("alertBox");
+      box.textContent = message;
+      box.className = `alert show ${type}`;
+      setTimeout(() => box.classList.remove("show"), 5000);
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function api(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (token) headers.authorization = `Bearer ${token}`;
+      if (options.body && !headers["content-type"]) headers["content-type"] = "application/json";
+      const res = await fetch(path, { ...options, headers });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function switchTab(name) {
+      for (const tab of ["shop", "orders", "reports"]) {
+        document.getElementById(`tab-${tab}`).classList.toggle("hidden", tab !== name);
+        document.querySelector(`.tab[data-tab="${tab}"]`).classList.toggle("active", tab === name);
+      }
+      if (name === "reports" || name === "orders") refreshAll();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const data = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password })
+        });
+        token = data.token;
+        currentEmail = email;
+        localStorage.setItem("soa_token", token);
+        localStorage.setItem("soa_email", currentEmail);
+        initApp();
+        showAlert("Đăng nhập thành công!");
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    });
+
+    function logout() {
+      token = "";
+      currentEmail = "";
+      cart = [];
+      localStorage.removeItem("soa_token");
+      localStorage.removeItem("soa_email");
+      document.getElementById("loginCard").classList.remove("hidden");
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("userBar").classList.add("hidden");
+    }
+
+    async function initApp() {
+      if (!token) return;
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("userBar").classList.remove("hidden");
+      document.getElementById("userEmail").textContent = currentEmail;
+      document.getElementById("customerEmail").value = currentEmail;
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      try {
+        const data = await api("/workflow/dashboard");
+        productsCache = data.products;
+        renderProducts(data.products);
+        renderOrders(data.orders);
+        renderReports(data.summary, data.order_reports, data.product_reports);
+        renderCart();
+      } catch (err) {
+        if (err.message.toLowerCase().includes("token")) logout();
+        showAlert(err.message, "error");
+      }
+    }
+
+    function renderProducts(products) {
+      const tbody = document.getElementById("productsTableBody");
+      if (!products.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Chưa có sản phẩm nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = products.map((p) => `
+        <tr>
+          <td>#${p.id}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${fmt(p.price)}</td>
+          <td>${p.quantity}</td>
+          <td>
+            <button ${p.quantity < 1 ? "disabled" : ""} onclick="addToCart(${p.id})">+ Giỏ</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function addToCart(productId) {
+      const product = productsCache.find((p) => p.id === productId);
+      if (!product) return;
+      const existing = cart.find((c) => c.product_id === productId);
+      const nextQty = (existing ? existing.quantity : 0) + 1;
+      if (nextQty > product.quantity) {
+        showAlert(`Không đủ tồn kho cho ${product.name} (còn ${product.quantity})`, "error");
+        return;
+      }
+      if (existing) existing.quantity = nextQty;
+      else cart.push({ product_id: product.id, name: product.name, price: Number(product.price), quantity: 1 });
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter((c) => c.product_id !== productId);
+      renderCart();
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById("cartTableBody");
+      if (!cart.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Giỏ hàng đang trống.</td></tr>';
+        document.getElementById("cartTotal").textContent = "0.00";
+        return;
+      }
+      let total = 0;
+      tbody.innerHTML = cart.map((item) => {
+        const sub = item.price * item.quantity;
+        total += sub;
+        return `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>${fmt(sub)}</td>
+            <td><button class="secondary" onclick="removeFromCart(${item.product_id})">Xóa</button></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("cartTotal").textContent = fmt(total);
+    }
+
+    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/products/products", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("prodName").value.trim(),
+            price: Number(document.getElementById("prodPrice").value),
+            quantity: Number(document.getElementById("prodQty").value)
+          })
+        });
+        e.target.reset();
+        await refreshAll();
+        showAlert("Đã thêm sản phẩm mới!");
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    });
+
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!cart.length) {
+        showAlert("Vui lòng chọn ít nhất một sản phẩm vào giỏ hàng.", "error");
+        return;
+      }
+      try {
+        const result = await api("/workflow/checkout", {
+          method: "POST",
+          body: JSON.stringify({
+            customer_name: document.getElementById("customerName").value.trim(),
+            customer_email: document.getElementById("customerEmail").value.trim(),
+            cost_ratio: Number(document.getElementById("costRatio").value),
+            items: cart.map(({ product_id, quantity }) => ({ product_id, quantity }))
+          })
+        });
+        cart = [];
+        const traceBox = document.getElementById("traceBox");
+        const traceList = document.getElementById("traceList");
+        traceBox.classList.remove("hidden");
+        traceList.innerHTML = result.steps
+          .map((s) => `<li>[${s.service}] ${s.step} (${s.target}) → HTTP ${s.status}</li>`)
+          .join("");
+        await refreshAll();
+        showAlert(`Đặt hàng #${result.order.id} hoàn tất! Lợi nhuận: ${fmt(result.order_report.total_profit)}`);
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    });
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Chưa có đơn hàng nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map((o) => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.customer_name}</td>
+          <td>${o.customer_email}</td>
+          <td>${fmt(o.total_amount)}</td>
+          <td><span class="badge ${o.status}">${o.status}</span></td>
+          <td class="row">
+            <select onchange="updateOrderStatus(${o.id}, this.value)">
+              <option value="pending" ${o.status === "pending" ? "selected" : ""}>pending</option>
+              <option value="completed" ${o.status === "completed" ? "selected" : ""}>completed</option>
+              <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>cancelled</option>
+            </select>
+            <button class="danger" onclick="deleteOrder(${o.id})">Xóa</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function updateOrderStatus(id, status) {
+      try {
+        await api(`/api/orders/orders/${id}`, {
+          method: "PUT",
+          body: JSON.stringify({ status })
+        });
+        await refreshAll();
+        showAlert(`Đã cập nhật đơn hàng #${id} → ${status}`);
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function deleteOrder(id) {
+      try {
+        await api(`/api/orders/orders/${id}`, { method: "DELETE" });
+        await refreshAll();
+        showAlert(`Đã xóa đơn hàng #${id}`);
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    function renderReports(summary, orderReports, productReports) {
+      document.getElementById("kpiRevenue").textContent = fmt(summary.total_revenue);
+      document.getElementById("kpiCost").textContent = fmt(summary.total_cost);
+      document.getElementById("kpiProfit").textContent = fmt(summary.total_profit);
+      document.getElementById("kpiSold").textContent = summary.total_units_sold;
+      document.getElementById("kpiStock").textContent = summary.total_stock;
+
+      document.getElementById("orderReportsBody").innerHTML = orderReports.length
+        ? orderReports.map((r) => `
+          <tr>
+            <td>#${r.id}</td>
+            <td>Order #${r.order_id}</td>
+            <td>${fmt(r.total_revenue)}</td>
+            <td>${fmt(r.total_cost)}</td>
+            <td><strong>${fmt(r.total_profit)}</strong></td>
+            <td><button class="danger" onclick="deleteReport('orders', ${r.id})">Xóa</button></td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="6" style="color:var(--muted);">Chưa có báo cáo đơn hàng.</td></tr>';
+
+      document.getElementById("productReportsBody").innerHTML = productReports.length
+        ? productReports.map((r) => `
+          <tr>
+            <td>#${r.id}</td>
+            <td>Product #${r.product_id}</td>
+            <td>${r.total_sold}</td>
+            <td>${fmt(r.revenue)}</td>
+            <td><strong>${fmt(r.profit)}</strong></td>
+            <td><button class="danger" onclick="deleteReport('products', ${r.id})">Xóa</button></td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="6" style="color:var(--muted);">Chưa có báo cáo sản phẩm.</td></tr>';
+    }
+
+    async function deleteReport(type, id) {
+      try {
+        await api(`/api/reports/reports/${type}/${id}`, { method: "DELETE" });
+        await refreshAll();
+        showAlert(`Đã xóa báo cáo #${id}`);
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

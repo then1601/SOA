@@ -9,6 +9,8 @@
     "start:products": "node products-server.js",
     "start:orders": "node orders-server.js",
     "start:reports": "node reports-server.js",
+    "start:workflow": "node workflow-server.js",
+    "start:all": "node start-all.js",
     "test": "node --test"
   },
   "engines": {
