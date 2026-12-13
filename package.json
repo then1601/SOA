@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "start:products": "node products-server.js",
+    "start:orders": "node orders-server.js",
     "test": "node --test"
   },
   "engines": {
