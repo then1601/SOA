@@ -522,4 +522,234 @@ const ordersSpec = {
   }
 };
 
-module.exports = { authSpec, productsSpec, ordersSpec };
+const orderReportSchema = {
+  type: "object",
+  properties: {
+    id: { type: "integer", example: 1 },
+    order_id: { type: "integer", example: 1 },
+    total_revenue: { type: "number", format: "double", example: 159.9 },
+    total_cost: { type: "number", format: "double", example: 111.93 },
+    total_profit: { type: "number", format: "double", example: 47.97 }
+  },
+  required: ["id", "order_id", "total_revenue", "total_cost", "total_profit"]
+};
+
+const productReportSchema = {
+  type: "object",
+  properties: {
+    id: { type: "integer", example: 1 },
+    order_report_id: { type: "integer", nullable: true, example: 1 },
+    product_id: { type: "integer", example: 1 },
+    total_sold: { type: "integer", minimum: 0, example: 2 },
+    revenue: { type: "number", format: "double", example: 159.9 },
+    cost: { type: "number", format: "double", example: 111.93 },
+    profit: { type: "number", format: "double", example: 47.97 },
+    product_name: { type: "string", example: "Keyboard" },
+    stock_quantity: { type: "integer", example: 10 }
+  },
+  required: ["id", "product_id", "total_sold", "revenue", "cost", "profit"]
+};
+
+const reportsSpec = {
+  openapi: "3.0.3",
+  info: {
+    title: "SOA Reporting API",
+    version: "1.0.0",
+    description: "Dá»‹ch vá»¥ bÃ¡o cÃ¡o thá»‘ng kÃª hÃ ng tá»“n, sá»‘ lÆ°á»£ng bÃ¡n, doanh thu, chi phÃ­ vÃ  lá»£i nhuáº­n theo sáº£n pháº©m vÃ  Ä‘Æ¡n hÃ ng."
+  },
+  servers: [{ url: "http://localhost:3003" }],
+  components: {
+    securitySchemes,
+    schemas: {
+      OrderReport: orderReportSchema,
+      OrderReportDetail: {
+        allOf: [
+          { $ref: "#/components/schemas/OrderReport" },
+          {
+            type: "object",
+            properties: {
+              product_reports: {
+                type: "array",
+                items: { $ref: "#/components/schemas/ProductReport" }
+              }
+            }
+          }
+        ]
+      },
+      ProductReport: productReportSchema,
+      CreateOrderReportInput: {
+        type: "object",
+        properties: {
+          order_id: { type: "integer", minimum: 1, example: 1 },
+          total_cost: { type: "number", minimum: 0, description: "TÃ¹y chá»n: tá»•ng chi phÃ­ nháº­p trá»±c tiáº¿p" },
+          cost_ratio: { type: "number", minimum: 0, maximum: 1, default: 0.7, description: "Tá»· lá»‡ chi phÃ­/doanh thu máº·c Ä‘á»‹nh náº¿u khÃ´ng truyá»n total_cost" },
+          unit_costs: {
+            type: "object",
+            additionalProperties: { type: "number", minimum: 0 },
+            description: "TÃ¹y chá»n: báº£ng giÃ¡ vá»‘n Ä‘Æ¡n vá»‹ theo product_id"
+          }
+        },
+        required: ["order_id"]
+      },
+      CreateProductReportInput: {
+        type: "object",
+        properties: {
+          product_id: { type: "integer", minimum: 1, example: 1 },
+          order_report_id: { type: "integer", minimum: 1, nullable: true, example: 1 },
+          unit_cost: { type: "number", minimum: 0, description: "TÃ¹y chá»n: giÃ¡ vá»‘n Ä‘Æ¡n vá»‹ cá»§a sáº£n pháº©m" },
+          cost: { type: "number", minimum: 0, description: "TÃ¹y chá»n: tá»•ng chi phÃ­ nháº­p trá»±c tiáº¿p" },
+          cost_ratio: { type: "number", minimum: 0, maximum: 1, default: 0.7 }
+        },
+        required: ["product_id"]
+      },
+      Error: errorResponse.content["application/json"].schema
+    }
+  },
+  security: [{ bearerAuth: [] }],
+  paths: {
+    "/reports/products": {
+      get: {
+        summary: "Láº¥y danh sÃ¡ch táº¥t cáº£ cÃ¡c bÃ¡o cÃ¡o theo sáº£n pháº©m",
+        parameters: [
+          { name: "product_id", in: "query", required: false, schema: { type: "integer", minimum: 1 } },
+          { name: "order_report_id", in: "query", required: false, schema: { type: "integer", minimum: 1 } }
+        ],
+        responses: {
+          200: {
+            description: "Danh sÃ¡ch bÃ¡o cÃ¡o sáº£n pháº©m",
+            content: {
+              "application/json": {
+                schema: { type: "array", items: { $ref: "#/components/schemas/ProductReport" } }
+              }
+            }
+          },
+          400: errorResponse,
+          401: errorResponse
+        }
+      },
+      post: {
+        summary: "Táº¡o bÃ¡o cÃ¡o sáº£n pháº©m má»›i tá»« Product service vÃ  Order service",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/CreateProductReportInput" }
+            }
+          }
+        },
+        responses: {
+          201: {
+            description: "BÃ¡o cÃ¡o sáº£n pháº©m Ä‘Ã£ táº¡o",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ProductReport" } } }
+          },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse,
+          502: errorResponse
+        }
+      }
+    },
+    "/reports/products/{id}": {
+      parameters: [{
+        name: "id",
+        in: "path",
+        required: true,
+        schema: { type: "integer", minimum: 1 }
+      }],
+      get: {
+        summary: "Láº¥y chi tiáº¿t bÃ¡o cÃ¡o cho má»™t sáº£n pháº©m",
+        responses: {
+          200: {
+            description: "Chi tiáº¿t bÃ¡o cÃ¡o sáº£n pháº©m",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ProductReport" } } }
+          },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse
+        }
+      },
+      delete: {
+        summary: "XÃ³a bÃ¡o cÃ¡o sáº£n pháº©m",
+        responses: {
+          204: { description: "BÃ¡o cÃ¡o sáº£n pháº©m Ä‘Ã£ xÃ³a" },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse
+        }
+      }
+    },
+    "/reports/orders": {
+      get: {
+        summary: "Láº¥y danh sÃ¡ch táº¥t cáº£ cÃ¡c bÃ¡o cÃ¡o theo Ä‘Æ¡n hÃ ng",
+        parameters: [
+          { name: "order_id", in: "query", required: false, schema: { type: "integer", minimum: 1 } }
+        ],
+        responses: {
+          200: {
+            description: "Danh sÃ¡ch bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng",
+            content: {
+              "application/json": {
+                schema: { type: "array", items: { $ref: "#/components/schemas/OrderReport" } }
+              }
+            }
+          },
+          400: errorResponse,
+          401: errorResponse
+        }
+      },
+      post: {
+        summary: "Táº¡o bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng má»›i tá»« Order service",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/CreateOrderReportInput" }
+            }
+          }
+        },
+        responses: {
+          201: {
+            description: "BÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng Ä‘Ã£ táº¡o",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/OrderReport" } } }
+          },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse,
+          502: errorResponse
+        }
+      }
+    },
+    "/reports/orders/{id}": {
+      parameters: [{
+        name: "id",
+        in: "path",
+        required: true,
+        schema: { type: "integer", minimum: 1 }
+      }],
+      get: {
+        summary: "Láº¥y chi tiáº¿t bÃ¡o cÃ¡o cho má»™t Ä‘Æ¡n hÃ ng",
+        responses: {
+          200: {
+            description: "Chi tiáº¿t bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng kÃ¨m cÃ¡c bÃ¡o cÃ¡o sáº£n pháº©m liÃªn káº¿t",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/OrderReportDetail" } } }
+          },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse
+        }
+      },
+      delete: {
+        summary: "XÃ³a bÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng",
+        responses: {
+          204: { description: "BÃ¡o cÃ¡o Ä‘Æ¡n hÃ ng Ä‘Ã£ xÃ³a" },
+          400: errorResponse,
+          401: errorResponse,
+          404: errorResponse
+        }
+      }
+    }
+  }
+};
+
+
+module.exports = { authSpec, productsSpec, ordersSpec, reportsSpec };

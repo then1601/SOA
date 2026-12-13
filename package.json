@@ -8,6 +8,7 @@
     "start": "node server.js",
     "start:products": "node products-server.js",
     "start:orders": "node orders-server.js",
+    "start:reports": "node reports-server.js",
     "test": "node --test"
   },
   "engines": {
